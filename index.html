@@ -25,14 +25,53 @@ const pages=[
 ['🤞','A few promises','',['I’ll respect you and your feelings.','I’ll listen, even when the topic is completely random. 😂','I’ll celebrate your wins and encourage you on tough days.','I’ll be honest with you.','I’ll keep trying to make you smile.'],'No movie dialogue. Just genuine promises.'],
 ['🧠','A very important quiz','Choose wisely, Princess 😌','quiz'],
 ['🎁','One month down… many smiles to go','Thank you for this lovely first month, Satvika. Here’s to more laughter, more memories, more silly jokes and more reasons to smile.','Happy 1 Month Anniversary, my princess. ❤️']
-];let i=0;
-
-const anniversaryStart=new Date('2026-12-02T00:00:00+05:30').getTime();const giftUnlock=new Date('2027-01-02T00:00:00+05:30').getTime();let giftOpened=false;
-function updateTimer(){const days=document.getElementById('days');if(!days)return;const diff=Math.max(0,Date.now()-anniversaryStart);const vals=[Math.floor(diff/86400000),Math.floor(diff/3600000)%24,Math.floor(diff/60000)%60,Math.floor(diff/1000)%60];['days','hours','mins','secs'].forEach((id,n)=>{const el=document.getElementById(id);if(el)el.textContent=String(vals[n]).padStart(2,'0')});updateGiftState()}
-function updateGiftState(){const status=document.getElementById('giftStatus'),btn=document.getElementById('openGift');if(!status||!btn||giftOpened)return;const remaining=giftUnlock-Date.now();if(remaining>0){const d=Math.floor(remaining/86400000),h=Math.floor(remaining/3600000)%24,m=Math.floor(remaining/60000)%60,s=Math.floor(remaining/1000)%60;status.textContent='Unlocks on 2 January 2027 · '+d+'d '+h+'h '+m+'m '+s+'s left 💗';btn.disabled=true;btn.textContent='Locked until our anniversary 🔒';btn.style.opacity='.65';btn.style.cursor='not-allowed'}else{status.textContent='It’s our anniversary! Your surprise is ready. 💖';btn.disabled=false;btn.textContent='Open your gift 💝';btn.style.opacity='1';btn.style.cursor='pointer'}}
-function openGift(){if(Date.now()<giftUnlock){updateGiftState();return}giftOpened=true;const msg=document.getElementById('giftMessage'),btn=document.getElementById('openGift'),status=document.getElementById('giftStatus');if(msg)msg.innerHTML='<b>Surprise, Satvika! 💖</b><br>My favourite part of this month is all the smiles and memories we have shared. Thank you for being you. Here’s to more laughter, silly moments and happy days together. ❤️';if(btn){btn.textContent='Gift opened 💗';btn.disabled=true}if(status)status.textContent='A little surprise, just for you. 🎀'}
+];
+let i=0;
+const anniversaryStart=new Date('2026-12-02T00:00:00+05:30').getTime();
+const giftUnlock=new Date('2027-01-02T00:00:00+05:30').getTime();
+let giftOpened=false;
+function updateGiftState(){
+ const status=document.getElementById('giftStatus'),btn=document.getElementById('openGift');
+ if(!status||!btn||giftOpened)return;
+ const left=giftUnlock-Date.now();
+ if(left>0){const d=Math.floor(left/86400000),h=Math.floor(left/3600000)%24,m=Math.floor(left/60000)%60,s=Math.floor(left/1000)%60;status.textContent='Unlocks on 2 January 2027 · '+d+'d '+h+'h '+m+'m '+s+'s left 💗';btn.disabled=true;btn.textContent='Locked until our anniversary 🔒';}
+ else{status.textContent='It’s our anniversary! Your surprise is ready. 💖';btn.disabled=false;btn.textContent='Open your gift 💝';}
+}
+function updateTimer(){
+ const ids=['days','hours','mins','secs'],els=ids.map(id=>document.getElementById(id));
+ if(!els[0])return;
+ const diff=Math.max(0,Date.now()-anniversaryStart),v=[Math.floor(diff/86400000),Math.floor(diff/3600000)%24,Math.floor(diff/60000)%60,Math.floor(diff/1000)%60];
+ els.forEach((el,n)=>{if(el)el.textContent=String(v[n]).padStart(2,'0')});
+ updateGiftState();
+}
+function openGift(){
+ if(Date.now()<giftUnlock){updateGiftState();return;}
+ giftOpened=true;
+ document.getElementById('giftMessage').innerHTML='<b>Surprise, Satvika! 💖</b><br>Thank you for all the smiles and memories we have shared. Here’s to more laughter, silly moments and happy days together. ❤️';
+ document.getElementById('giftStatus').textContent='A little surprise, just for you. 🎀';
+ document.getElementById('openGift').textContent='Gift opened 💗';
+ document.getElementById('openGift').disabled=true;
+}
+function quiz(btn){document.getElementById('reply').textContent='Correct answer: B or C. The examiner is biased in your favour. 😂❤️';btn.style.background='#ffe0eb';}
+function render(){
+ const p=pages[i];let s='<div class="emoji">'+p[0]+'</div><h1>'+p[1]+'</h1>';
+ if(p[2])s+='<div class="tag">'+p[2]+'</div>';
+ if(p[3]==='quiz'){s+='<p>Who is the cutest person here?</p><div class="choice"><button onclick="quiz(this)">A. Me, obviously 😎</button><button onclick="quiz(this)">B. Satvika, no competition 💗</button><button onclick="quiz(this)">C. Both… but Satvika wins 😂</button></div><p id="reply"></p>';}
+ else{
+  if(typeof p[3]==='string')s+='<p>'+p[3]+'</p>';
+  if(Array.isArray(p[3]))s+='<div class="list">'+p[3].map(x=>'<div>'+x+'</div>').join('')+'</div>';
+  if(p[4])s+='<p><b>'+p[4]+'</b></p>';
+  if(i===10)s+='<div class="timerbox"><b>⏳ Our time together</b><p>Counting from 2 December 2026 · 12:00 AM</p><div class="timergrid"><div class="timeunit"><strong id="days">--</strong><span>DAYS</span></div><div class="timeunit"><strong id="hours">--</strong><span>HOURS</span></div><div class="timeunit"><strong id="mins">--</strong><span>MINUTES</span></div><div class="timeunit"><strong id="secs">--</strong><span>SECONDS</span></div></div></div><div class="gift"><div style="font-size:42px">🎀🎁</div><h2 style="font-size:25px;margin:8px">A little anniversary gift</h2><p id="giftStatus">Your surprise is waiting…</p><button class="next" id="openGift" onclick="openGift()">Open your gift 💝</button><p id="giftMessage"></p></div>';
+ }
+ document.getElementById('page').innerHTML=s;
+ document.getElementById('count').textContent='A LITTLE CELEBRATION · '+String(i+1).padStart(2,'0')+' / 11';
+ document.getElementById('bar').style.width=((i+1)/11*100)+'%';
+ document.getElementById('prev').style.visibility=i===0?'hidden':'visible';
+ document.getElementById('next').textContent=i===10?'Read again ↻':'Next surprise →';
+ if(i===10)updateTimer();
+}
+function move(d){i=(i===10&&d===1)?0:Math.max(0,Math.min(10,i+d));render();}
+for(let n=0;n<12;n++){const x=document.createElement('span');x.className='float';x.textContent=n%2?'♥':'♡';x.style.left=Math.random()*100+'%';x.style.animationDelay=Math.random()*9+'s';document.body.appendChild(x);}
+render();
 setInterval(updateTimer,1000);
-function render(){let p=pages[i],s='<div class="emoji">'+p[0]+'</div><h1>'+p[1]+'</h1>';if(p[2])s+='<div class="tag">'+p[2]+'</div>';if(p[3]==='quiz')s+='<p>Who is the cutest person here?</p><div class="choice"><button onclick="quiz(this)">A. Me, obviously 😎</button><button onclick="quiz(this)">B. Satvika, no competition 💗</button><button onclick="quiz(this)">C. Both… but Satvika wins 😂</button></div><p id="reply"></p>';else{if(typeof p[3]==='string')s+='<p>'+p[3]+'</p>';if(Array.isArray(p[3]))s+='<div class="list">'+p[3].map(x=>'<div>'+x+'</div>').join('')+'</div>';if(p[4])s+='<p><b>'+p[4]+'</b></p>';if(i===10)s+=`<div class="timerbox"><b>⏳ Our time together</b><p class="small">Counting from 2 December 2026 · 12:00 AM</p><div class="timergrid"><div class="timeunit"><strong id="days">--</strong><span>DAYS</span></div><div class="timeunit"><strong id="hours">--</strong><span>HOURS</span></div><div class="timeunit"><strong id="mins">--</strong><span>MINUTES</span></div><div class="timeunit"><strong id="secs">--</strong><span>SECONDS</span></div></div></div><div class="gift"><div style="font-size:42px">🎀🎁</div><h2 style="font-size:25px;margin:8px">A little anniversary gift</h2><p id="giftStatus">Your surprise is waiting…</p><button class="next" id="openGift" onclick="openGift()">Open your gift 💝</button><p id="giftMessage"></p></div>'}document.getElementById('page').innerHTML=s;if(i===10)updateTimer();document.getElementById('count').textContent='A LITTLE CELEBRATION · '+String(i+1).padStart(2,'0')+' / 11';document.getElementById('bar').style.width=((i+1)/11*100)+'%';document.getElementById('prev').style.visibility=i===0?'hidden':'visible';document.getElementById('next').textContent=i===10?'Read again ↻':'Next surprise →'}
-
-function move(d){i=i===10&&d===1?0:Math.max(0,Math.min(10,i+d));render()}function quiz(b){document.getElementById('reply').textContent='Correct answer: B or C. The examiner is biased in your favour. 😂❤️';b.style.background='#ffe0eb'}for(let n=0;n<12;n++){let x=document.createElement('span');x.className='float';x.textContent=n%2?'♥':'♡';x.style.left=Math.random()*100+'%';x.style.animationDelay=Math.random()*9+'s';document.body.appendChild(x)}render();
 </script></body></html>
